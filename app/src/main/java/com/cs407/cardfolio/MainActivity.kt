@@ -1,6 +1,7 @@
 package com.cs407.cardfolio
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -70,6 +71,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import com.cs407.cardfolio.ui.theme.AppTheme
 
 
@@ -234,6 +236,7 @@ fun Cardfolio() {
             }
 
             val allFilled = name.isNotBlank() && hobby.isNotBlank() && age.isNotBlank()
+            val context = LocalContext.current
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -249,13 +252,34 @@ fun Cardfolio() {
                     Text(stringResource(id = R.string.edit))
                 }
                 Button(
-                    onClick = { if (allFilled) isEditing = false },
-                    enabled = isEditing && allFilled
+                    onClick = {
+                        val missing = buildList {
+                            if (name.isBlank()) add("Name")
+                            if (hobby.isBlank()) add("Hobby")
+                            if (age.isBlank()) add("Age")
+                        }
+
+                        if (missing.isNotEmpty()) {
+                            Toast.makeText(
+                                context,
+                                "Please Enter: ${missing.joinToString(", ")}",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            isEditing = false
+                            Toast.makeText(
+                                context,
+                                "Saved successfully",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    enabled = isEditing
                 ) {
-                    Icon(Icons.Default.Check, contentDescription = null)
+                    Icon(imageVector = Icons.Default.Check, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(id = R.string.show))
-                }
+                    Text(stringResource(id = R.string.button_save))
+                 }
             }
         }
         }
