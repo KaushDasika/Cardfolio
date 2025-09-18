@@ -54,13 +54,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -109,11 +115,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun Cardfolio() {
-
     var name by remember { mutableStateOf("") }
     var hobby by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("") }
-    var outlineColor = MaterialTheme.colorScheme.outline
+    var isEditing by remember { mutableStateOf(true) }
+    val outlineColor = MaterialTheme.colorScheme.outline
 
     Box(
         contentAlignment = Alignment.Center,
@@ -131,7 +137,7 @@ fun Cardfolio() {
                 containerColor = MaterialTheme.colorScheme.surface
             )
         ) {
-            Row (
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 16.dp),
@@ -155,56 +161,108 @@ fun Cardfolio() {
                         text = if (hobby.isBlank()) stringResource(id = R.string.card_hobby) else hobby,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
+                    )
                 }
+                AssistChip(
+                    onClick = {
+                        isEditing = !isEditing },
+                    label = {
+                        if (isEditing) Text(stringResource(id = R.string.editing)) else
+                            Text(stringResource(id = R.string.locked))
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = if (isEditing){
+                                Icons.Default.Edit
+                            } else {
+                                Icons.Default.Lock
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                )
+            }
+            HorizontalDivider(color = outlineColor)
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.Start
+            ) {
             }
 
-        }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(id = R.string.card_name_label)) },
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                    readOnly = !isEditing,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = hobby,
+                    onValueChange = { hobby = it },
+                    label = { Text(stringResource(id = R.string.card_hobby_label)) },
+                    leadingIcon = { Icon(Icons.Default.Favorite, contentDescription = null) },
+                    readOnly = !isEditing,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = age,
+                    onValueChange = { input ->
+                        if (input.all { it.isDigit() }) {
+                            age = input
+                        }
+                    },
+                    label = { Text(stringResource(id = R.string.card_age_label)) },
+                    leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    supportingText = {
+                        if (isEditing) Text(stringResource(id = R.string.age_warning))
+                    },
+                    readOnly = !isEditing,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
-    }
-    HorizontalDivider(color = outlineColor)
-    Column (
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ){
-
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it },
-            label = { Text(stringResource(id = R.string.card_name_label)) },
-            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
-            modifier = Modifier.fillMaxWidth()
-
-
-        )
-        OutlinedTextField(
-            value = hobby,
-            onValueChange = { hobby = it },
-            label = { Text(stringResource(id = R.string.card_hobby_label)) },
-            leadingIcon = { Icon(Icons.Default.Favorite, contentDescription = null) },
-            modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = age,
-            onValueChange = { input ->
-                if (input.all { it.isDigit() }) {
-                    age = input
+            val allFilled = name.isNotBlank() && hobby.isNotBlank() && age.isNotBlank()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { isEditing = true },
+                    enabled = !isEditing
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(id = R.string.edit))
                 }
-            },
-            label = { Text(stringResource(id = R.string.card_age_label)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-
+                Button(
+                    onClick = { if (allFilled) isEditing = false },
+                    enabled = isEditing && allFilled
+                ) {
+                    Icon(Icons.Default.Check, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(id = R.string.show))
+                }
+            }
+        }
+        }
     }
 
-}
+
+
 @Preview(showBackground = true)
 @Composable
 fun CardfolioPreview() {
